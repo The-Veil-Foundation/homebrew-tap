@@ -8,9 +8,9 @@ on:
 jobs:
   audit:
     name: Brew Style & Audit
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Link tap into Homebrew
         run: |
