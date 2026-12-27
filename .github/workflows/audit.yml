@@ -1,0 +1,29 @@
+name: Audit Cask
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  audit:
+    name: Brew Style & Audit
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Link tap into Homebrew
+        run: |
+          TAP_DIR="$(brew --repository)/Library/Taps/the-veil-foundation/homebrew-tap"
+          mkdir -p "$(dirname "${TAP_DIR}")"
+          ln -sfn "${GITHUB_WORKSPACE}" "${TAP_DIR}"
+          brew trust the-veil-foundation/tap || true
+
+      - name: Style check
+        run: brew style the-veil-foundation/tap
+
+      - name: Audit cask (arm and intel)
+        run: brew audit --cask --strict --online --arch=all the-veil-foundation/tap/veil
+
+      - name: Livecheck
+        run: brew livecheck the-veil-foundation/tap/veil

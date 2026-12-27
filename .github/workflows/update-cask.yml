@@ -1,0 +1,50 @@
+name: Update Veil Cask
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.25.0). Leave empty for latest release."
+        type: string
+        required: false
+  repository_dispatch:
+    types:
+      - update-veil-cask
+  schedule:
+    # Periodic fallback in case a release ran without HOMEBREW_TAP_TOKEN configured.
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cask
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update Casks/veil.rb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update cask from latest release
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version || github.event.client_payload.version || '' }}
+        run: |
+          chmod +x scripts/update-cask.sh
+          scripts/update-cask.sh "${INPUT_VERSION}"
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet Casks/veil.rb; then
+            echo "Casks/veil.rb is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/veil.rb
+          git commit -m "Update veil to ${{ steps.update.outputs.version }}"
+          git push
