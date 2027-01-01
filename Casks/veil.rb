@@ -1,9 +1,9 @@
 cask "veil" do
   arch intel: "-x86_64"
 
-  version "1.26.1"
-  sha256 arm:   "742e966972724a747518e52a7564a334c78ca507eefcd44a8b6208b110d40080",
-         intel: "5887eef3db8e446eb4eade75c1596072957be3fb1b1aad6fee1fafb44ad19477"
+  version "1.26.2"
+  sha256 arm:   "6b953177da866850d323b9b08f0220eccab587c3fd42f19b95e2f4c1f2ec998d",
+         intel: "2a3208865d0c61a8952e31707c037e5c1fc29f7e452fa177523ff5ca04af853c"
 
   url "https://github.com/The-Veil-Foundation/veil-macos/releases/download/v#{version}/Veil#{arch}.app.zip"
   name "Veil"
